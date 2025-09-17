@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Student Dashboard Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link rel="stylesheet" href="{% static 'login.css' %}" />
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        
+        <h2>Login to Student Dashboard</h2>
+        
+        <form id="loginForm" method="POST" action="{% url 'student_login' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">Student ID / Email</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username" name="username" placeholder="Enter your student ID or email" required/>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required/>
+                </div>
+            </div>
+            
+            <div class="options">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember" name="remember"/>
+                    <label for="remember">Remember me</label>
+                </div>
+                <a href="#" class="forgot-password">Forgot Password?</a>
+            </div>
+            
+            <button type="submit">Login</button>
+        </form>
+        
+        <div class="divider">
+            <span>Or login with</span>
+        </div>
+        
+        <div class="social-login">
+            <div class="social-btn google"><i class="fab fa-google"></i></div>
+            <div class="social-btn facebook"><i class="fab fa-facebook-f"></i></div>
+            <div class="social-btn microsoft"><i class="fab fa-microsoft"></i></div>
+        </div>
+        
+        <div class="signup-link">
+            Don't have an account? <a href="#">Contact Administrator</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (username.trim() === '' || password.trim() === '') {
+                alert('Please fill in all fields');
+                e.preventDefault();
+                return;
+            }
+        });
+
+        const socialButtons = document.querySelectorAll('.social-btn');
+        socialButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                alert('Social login is not implemented.');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,22 +1,26 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth import authenticate, login 
 from .models import Complaint, Review, CustomUser
 from django.db.models import Avg
 from django.shortcuts import get_object_or_404
-from .models import Notification, Complaint
+from dashboard.models import Notification, Complaint, Users
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 
 # DASHBOARD
+
 def dashboard(request):
     complaints = Complaint.objects.all().order_by('-submitted_at')[:5]  # Get the last 5 complaints
     total_complaints = Complaint.objects.count()
     ai_accuracy = 85  # Example static accuracy score
-
+    
     context = {
         'complaints': complaints,
         'total_complaints': total_complaints,
         'ai_accuracy': ai_accuracy,
     }
+     
     return render(request, 'AI_student.html', context)
 
 
@@ -26,7 +30,7 @@ def new_complaint(request):
         description = request.POST.get("description")
         category = request.POST.get("category")
         priority = request.POST.get("priority")
-        location_building = request.POST.get("location_building")
+        location_building = request.POST.get("building")
         location_floor = request.POST.get("location_floor")
         location_additional = request.POST.get("location_additional")
         student_name = request.POST.get("student_name")
@@ -109,36 +113,83 @@ def update_complaint(request, complaint_id):
     }
     return render(request, 'Update_complaint.html', context)
 
-def login_view(request):
-    if request.method == 'POST':
-        form = LoginForm(request.POST)
-        if form.is_valid():
-            email = form.cleaned_data.get('email')
-            password = form.cleaned_data.get('password')
-            user = authenticate(request, username=email, password=password)
-            if user is not None:
-                login(request, user)
-                return redirect('dashboard')  # Redirect to a home page
-            else:
-                # Return an error message
-                pass
-    else:
-        form = LoginForm()
-    return render(request, 'login.html', {'form': form})
+def student_login(request):
+    print("View accessed")  # Debugging
 
-def signup_view(request):
     if request.method == 'POST':
-        form = SignUpForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect('dashboard')  # Redirect to a home page
-    else:
-        form = SignUpForm()
-    return render(request, 'signup.html', {'form': form})
+        print("POST data received")  # Debugging
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        remember = request.POST.get('remember')
+
+        print(f"Username: {username}, Password: {password}, Remember: {remember}")  # Debugging
+
+        try:
+            user = Users.objects.get(email=username)
+            if user.password == password:
+                print("User authenticated")  # Debugging
+                request.session['user_id'] = user.user_id
+                request.session['user_name'] = user.name
+
+                if not remember:
+                    request.session.set_expiry(0)
+                messages.success(request, "Login successful!")
+                return redirect('dashboard')  # Or actual URL name
+            else:
+                print("Invalid password")  # Debugging
+                messages.error(request, "Invalid password!")
+        except Users.DoesNotExist:
+            print("User not found")  # Debugging
+            messages.error(request, "User does not exist!")
+
+    return render(request, 'student_login.html')
+
+def student_portal(request):
+    if request.method == 'POST':
+        if 'login_email' in request.POST:
+            # Handle login
+            email = request.POST.get('login_email')
+            password = request.POST.get('login_password')
+            remember = request.POST.get('remember')
+
+            try:
+                user = Users.objects.get(email=email)
+                if user.password == password:
+                    request.session['user_id'] = user.user_id
+                    request.session['user_name'] = user.name
+                    if not remember:
+                        request.session.set_expiry(0)
+                    messages.success(request, "Login successful!")
+                    return redirect('dashboard')  # Change this to your dashboard view name
+                else:
+                    messages.error(request, "Invalid password!")
+            except Users.DoesNotExist:
+                messages.error(request, "User not found!")
+
+        elif 'signup_name' in request.POST:
+            # Handle signup
+            name = request.POST.get('signup_name')
+            user_id = request.POST.get('signup_userid')
+            email = request.POST.get('signup_email')
+            password = request.POST.get('signup_password')
+
+            if Users.objects.filter(email=email).exists():
+                messages.error(request, "Email already registered!")
+            else:
+                user = Users.objects.create(
+                    name=name,
+                    email=email,
+                    password=password,
+                    is_admin=0
+                )
+                messages.success(request, "Account created successfully! Please login.")
+                return redirect('student_portal')
+
+    return render(request, 'student_portal.html')
 
 def statistics_view(request):
     # Example dummy data
+    
     data = {
         'users_count': 100,
         'complaints_count': 50,

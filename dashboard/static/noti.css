@@ -29,7 +29,7 @@
         /* Sidebar Styles */
         .sidebar {
             width: var(--sidebar-width);
-            background: var(--primary);
+            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
             color: white;
             height: 100vh;
             position: fixed;

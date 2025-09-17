@@ -112,3 +112,15 @@ class track(models.Model):
     location = models.CharField(max_length=200)
     submitted_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+class Users(models.Model):
+    user_id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=20)
+    email = models.CharField(unique=True,max_length=50)
+    password = models.CharField(max_length=10)
+    contact_no = models.CharField(max_length=10,null=True)
+    is_admin = models.IntegerField()
+    otp = models.CharField(max_length=10,null=True)
+    otp_used = models.BooleanField(default=False)
+    class Meta:
+        db_table = "users"

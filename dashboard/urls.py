@@ -7,8 +7,7 @@ urlpatterns = [
     path('New_complaint/', views.new_complaint, name='new_complaint'),
     path('complaint/<uuid:complaint_id>/', views.view_complaint, name='view_complaint'),
     path('complaint/<uuid:complaint_id>/update/', views.update_complaint, name='update_complaint'),
-    path('login/', views.login_view, name='login'),
-    path('signup/', views.signup_view, name='signup'),
+    path('student-login/', views.student_login, name='student_login'),
     path('statistics/', views.statistics_view, name='statistics'),
     path('review/', views.review_view, name='review'),
     path('notifications/', views.notifications_view, name='notifications'),
@@ -17,4 +16,5 @@ urlpatterns = [
     path('track/', views.track_complaints, name='track_complaints'),
     path("new/", views.new_complaint, name="new_complaint"),
     path("my/", views.my_complaints, name="my_complaints"),
+    path('student/portal/', views.student_portal, name='student_portal'),
 ]
