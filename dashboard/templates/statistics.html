@@ -1,15 +1,18 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Statistics | CampusCare</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="{% static 'stat.css' %}" />
 </head>
+
 <body>
     <!-- Sidebar -->
     <div class="sidebar">
@@ -36,7 +39,7 @@
             <i class="fas fa-chart-line"></i>
             <span>Statistics</span>
         </a>
-        
+
         <a href="{% url 'ai_assistant' %}" class="menu-item">
             <i class="fas fa-robot"></i>
             <span>AI Assistant</span>
@@ -54,7 +57,7 @@
             <i class="fas fa-bell"></i>
             <span>Notifications</span>
         </a>
-        
+
         <a href="{% url 'settings' %}" class="menu-item">
             <i class="fas fa-gear"></i>
             <span>Settings</span>
@@ -66,28 +69,32 @@
     <div class="main-content">
         <!-- Header -->
         <header>
-            <div class="search-bar">
+            <form class="search-bar" method="GET" action="{% url 'track_complaints' %}">
                 <i class="fas fa-search"></i>
-                <input type="text" placeholder="Search statistics..." />
-            </div>
+                <input type="text" name="search" placeholder="Search complaints or ID..." />
+                <button type="submit" style="display:none;"></button>
+            </form>
             <div class="user-profile">
                 <div class="user-info">
-                    <h4>{{ request.user.username }}</h4>
-                    
+                    <h4>{{ request.user.first_name|default:request.user.username|default:"Student" }}</h4>
+                    <p>Student Board</p>
                 </div>
-                
+                <div class="avatar" style="text-transform: uppercase;">{{ request.user.first_name|make_list|first|default:"S" }}</div>
             </div>
         </header>
 
         <!-- Dashboard Content -->
         <div class="dashboard">
-            <div class="page-header">
+            <div class="page-header" style="flex-wrap: wrap;">
                 <h2>Complaint Statistics & Analytics</h2>
-                <div class="time-filter">
-                    <button class="active">Weekly</button>
-                    <button>Monthly</button>
-                    <button>Quarterly</button>
-                </div>
+                <form id="stats-filter-form" method="GET" action="{% url 'statistics' %}" class="time-filter" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="submit" name="timeframe" value="24hr" class="{% if current_filter == '24hr' %}active{% endif %}">Last 24 Hrs</button>
+                    <button type="submit" name="timeframe" value="today" class="{% if current_filter == 'today' %}active{% endif %}">Today</button>
+                    <button type="submit" name="timeframe" value="yesterday" class="{% if current_filter == 'yesterday' %}active{% endif %}">Yesterday</button>
+                    <button type="submit" name="timeframe" value="before2" class="{% if current_filter == 'before2' %}active{% endif %}">Before 2 Days</button>
+                    <button type="submit" name="timeframe" value="before3" class="{% if current_filter == 'before3' %}active{% endif %}">Before 3 Days</button>
+                    <input type="date" name="custom_date" value="{{ custom_date }}" onchange="document.getElementById('stats-filter-form').submit();" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ddd;" />
+                </form>
             </div>
 
             <div class="stats-grid">
@@ -100,7 +107,7 @@
                         <p>Total Complaints</p>
                     </div>
                 </div>
-                
+
                 <div class="stat-card">
                     <div class="stat-icon warning">
                         <i class="fas fa-clock"></i>
@@ -110,7 +117,7 @@
                         <p>Pending Complaints</p>
                     </div>
                 </div>
-                
+
                 <div class="stat-card">
                     <div class="stat-icon success">
                         <i class="fas fa-check-circle"></i>
@@ -120,7 +127,7 @@
                         <p>Resolved Complaints</p>
                     </div>
                 </div>
-                
+
                 <div class="stat-card">
                     <div class="stat-icon primary">
                         <i class="fas fa-percentage"></i>
@@ -210,13 +217,48 @@
                     </div>
                     <div class="insight-content">
                         <h4>Improvement Opportunity</h4>
-                        <p>Adding specific location details could reduce resolution time by up to 2 days for facility complaints.</p>
+                        <p>Adding specific location details could reduce resolution time by up to 2 days for facility
+                            complaints.</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const catLabels = JSON.parse('{{ category_labels|escapejs }}' || '[]');
+            const catData = JSON.parse('{{ category_data|escapejs }}' || '[]');
+            const statLabels = JSON.parse('{{ status_labels|escapejs }}' || '[]');
+            const statData = JSON.parse('{{ status_data|escapejs }}' || '[]');
+
+            const statusCtx = document.getElementById('statusDistributionChart');
+            if(statusCtx) {
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: statLabels,
+                        datasets: [{ data: statData, backgroundColor: ['#4361ee', '#f72585', '#4cc9f0', '#ffb703', '#2ec4b6'] }]
+                    },
+                    options: { responsive: true, cutout: '70%', plugins: { legend: { position: 'right' } } }
+                });
+            }
+
+            const catCtx = document.getElementById('categoryChart');
+            if(catCtx) {
+                new Chart(catCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{ label: 'Complaints', data: catData, backgroundColor: '#4361ee', borderRadius: 4 }]
+                    },
+                    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+            }
+        });
+    </script>
 </body>
+
 </html>

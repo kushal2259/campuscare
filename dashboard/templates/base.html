@@ -1,17 +1,20 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CampusCare</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
     {% block extra_css %}
     {% endblock %}
 </head>
+
 <body>
-    
+
     <div class="sidebar">
         <div class="logo">
             <i class="fas fa-handshake-angle"></i>
@@ -36,7 +39,7 @@
             <i class="fas fa-chart-line"></i>
             <span>Statistics</span>
         </a>
-        
+
         <a href="{% url 'ai_assistant' %}" class="menu-item">
             <i class="fas fa-robot"></i>
             <span>AI Assistant</span>
@@ -54,23 +57,31 @@
             <i class="fas fa-bell"></i>
             <span>Notifications</span>
         </a>
-        
+
         <a href="{% url 'settings' %}" class="menu-item">
             <i class="fas fa-gear"></i>
             <span>Settings</span>
         </a>
     </div>
 
-        <!-- Add other menu items here if needed -->
+    <!-- Add other menu items here if needed -->
     </div>
 
     <div class="main-content">
         <header>
-            <div class="search-bar">
-                <i class="fas fa-search"></i>
-                <input type="text" placeholder="Ask AI for help with your complaints..." />
+            <div class="header-search">
+                <form action="{% url 'track_complaints' %}" method="GET">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="search" placeholder="Search your complaints...">
+                </form>
             </div>
-            
+            <div class="user-profile">
+                <div class="user-info">
+                    <h4>{{ request.user.first_name|default:request.user.username|default:"Student" }}</h4>
+                    <p>Student Board</p>
+                </div>
+                <div class="avatar" style="text-transform: uppercase;">{{ request.user.first_name|make_list|first|default:"S" }}</div>
+            </div>
         </header>
 
         <div class="dashboard">
@@ -78,6 +89,7 @@
             {% endblock %}
         </div>
     </div>
-    
+
 </body>
+
 </html>

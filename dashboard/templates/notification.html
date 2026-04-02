@@ -1,14 +1,17 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Notifications | CampusCare</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="{% static 'noti.css' %}">
 </head>
+
 <body>
     <!-- Sidebar -->
     <div class="sidebar">
@@ -35,7 +38,7 @@
             <i class="fas fa-chart-line"></i>
             <span>Statistics</span>
         </a>
-        
+
         <a href="{% url 'ai_assistant' %}" class="menu-item">
             <i class="fas fa-robot"></i>
             <span>AI Assistant</span>
@@ -53,7 +56,7 @@
             <i class="fas fa-bell"></i>
             <span>Notifications</span>
         </a>
-        
+
         <a href="{% url 'settings' %}" class="menu-item">
             <i class="fas fa-gear"></i>
             <span>Settings</span>
@@ -64,17 +67,19 @@
     <div class="main-content">
         <!-- Header -->
         <header>
-            <div class="search-bar">
+            <form class="search-bar" method="GET" action="{% url 'track_complaints' %}">
                 <i class="fas fa-search"></i>
-                <input type="text" placeholder="Search notifications...">
-            </div>
-            
+                <input type="text" name="search" placeholder="Search complaints or ID..." />
+                <button type="submit" style="display:none;"></button>
+            </form>
+
             <div class="user-profile">
                 <div class="user-info">
-                    <h4>{{ request.user.get_full_name }}</h4>
-                   
+                    <h4>{{ request.user.first_name|default:request.user.username|default:"Student" }}</h4>
+                    <p>Student Board</p>
                 </div>
-                
+                <div class="avatar" style="text-transform: uppercase;">{{ request.user.first_name|make_list|first|default:"S" }}</div>
+            </div>
         </header>
 
         <!-- Notification Content -->
@@ -100,7 +105,7 @@
             <!-- Notification Tabs -->
             <div class="notification-tabs">
                 <div class="tab active">All <span class="tab-badge">{{ notifications|length }}</span></div>
-                
+
                 <div class="tab">Complaints</div>
                 <div class="tab">AI Suggestions</div>
                 <div class="tab">System</div>
@@ -108,7 +113,9 @@
 
             <!-- Filter Section -->
             <div class="filter-section">
-                <div class="filter-header"><h3>Filter By</h3></div>
+                <div class="filter-header">
+                    <h3>Filter By</h3>
+                </div>
                 <div class="filter-options">
                     <div class="filter-option active">Today</div>
                     <div class="filter-option">Last 7 Days</div>
@@ -122,13 +129,14 @@
             <div class="notification-cards">
                 {% for notif in notifications %}
                 <div class="notification-card {% if not notif.is_read %}unread{% endif %}" data-id="{{ notif.id }}">
-                    <div class="notification-icon {% if notif.notif_type == 'complaint' %}primary{% elif notif.notif_type == 'ai' %}success{% else %}warning{% endif %}">
+                    <div
+                        class="notification-icon {% if notif.notif_type == 'complaint' %}primary{% elif notif.notif_type == 'ai' %}success{% else %}warning{% endif %}">
                         {% if notif.notif_type == 'complaint' %}
-                            <i class="fas fa-check-circle"></i>
+                        <i class="fas fa-check-circle"></i>
                         {% elif notif.notif_type == 'ai' %}
-                            <i class="fas fa-robot"></i>
+                        <i class="fas fa-robot"></i>
                         {% else %}
-                            <i class="fas fa-bell"></i>
+                        <i class="fas fa-bell"></i>
                         {% endif %}
                     </div>
                     <div class="notification-content">
@@ -153,24 +161,24 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             // Tabs
             const tabs = document.querySelectorAll('.tab');
-            tabs.forEach(tab => tab.addEventListener('click', function() {
+            tabs.forEach(tab => tab.addEventListener('click', function () {
                 tabs.forEach(t => t.classList.remove('active'));
                 this.classList.add('active');
             }));
 
             // Filter options
             const filterOptions = document.querySelectorAll('.filter-option');
-            filterOptions.forEach(option => option.addEventListener('click', function() {
+            filterOptions.forEach(option => option.addEventListener('click', function () {
                 filterOptions.forEach(o => o.classList.remove('active'));
                 this.classList.add('active');
             }));
 
             // Mark as read
             document.querySelectorAll('.mark-read').forEach(btn => {
-                btn.addEventListener('click', function() {
+                btn.addEventListener('click', function () {
                     const card = this.closest('.notification-card');
                     card.classList.remove('unread');
                     // TODO: AJAX call to mark as read in backend
@@ -179,7 +187,7 @@
 
             // Delete notification
             document.querySelectorAll('.delete-notif').forEach(btn => {
-                btn.addEventListener('click', function() {
+                btn.addEventListener('click', function () {
                     const card = this.closest('.notification-card');
                     card.remove();
                     // TODO: AJAX call to delete in backend
@@ -187,17 +195,18 @@
             });
 
             // Mark all as read
-            document.getElementById('mark-all-read').addEventListener('click', function() {
+            document.getElementById('mark-all-read').addEventListener('click', function () {
                 document.querySelectorAll('.notification-card.unread').forEach(card => card.classList.remove('unread'));
                 // TODO: AJAX call to mark all as read
             });
 
             // Clear all
-            document.getElementById('clear-all').addEventListener('click', function() {
+            document.getElementById('clear-all').addEventListener('click', function () {
                 document.querySelectorAll('.notification-card').forEach(card => card.remove());
                 // TODO: AJAX call to delete all notifications
             });
         });
     </script>
 </body>
+
 </html>

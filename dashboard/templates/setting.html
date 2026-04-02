@@ -1,14 +1,17 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings | CampusCare</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="{% static 'setting.css' %}">
 </head>
+
 <body>
     <!-- Sidebar -->
     <div class="sidebar">
@@ -35,7 +38,7 @@
             <i class="fas fa-chart-line"></i>
             <span>Statistics</span>
         </a>
-        
+
         <a href="{% url 'ai_assistant' %}" class="menu-item">
             <i class="fas fa-robot"></i>
             <span>AI Assistant</span>
@@ -53,7 +56,7 @@
             <i class="fas fa-bell"></i>
             <span>Notifications</span>
         </a>
-        
+
         <a href="{% url 'settings' %}" class="menu-item">
             <i class="fas fa-gear"></i>
             <span>Settings</span>
@@ -64,17 +67,19 @@
     <div class="main-content">
         <!-- Header -->
         <header>
-            <div class="search-bar">
+            <form class="search-bar" method="GET" action="{% url 'track_complaints' %}">
                 <i class="fas fa-search"></i>
-                <input type="text" placeholder="Ask AI for help with your complaints...">
-            </div>
-            
+                <input type="text" name="search" placeholder="Search complaints or ID..." />
+                <button type="submit" style="display:none;"></button>
+            </form>
+
             <div class="user-profile">
                 <div class="user-info">
-                    <h4>{{ user.first_name }} {{ user.last_name }}</h4>
-                    <p>{{ user.profile.department }}</p>
+                    <h4>{{ request.user.first_name|default:request.user.username|default:"Student" }}</h4>
+                    <p>Student Board</p>
                 </div>
-                
+                <div class="avatar" style="text-transform: uppercase;">{{ request.user.first_name|make_list|first|default:"S" }}</div>
+            </div>
         </header>
 
         <!-- Settings Content -->
@@ -96,11 +101,13 @@
                         <div class="two-column">
                             <div class="form-group">
                                 <label for="firstName">First Name</label>
-                                <input type="text" id="firstName" name="firstName" class="form-control" value="{{ user.first_name }}">
+                                <input type="text" id="firstName" name="firstName" class="form-control"
+                                    value="{{ user.first_name }}">
                             </div>
                             <div class="form-group">
                                 <label for="lastName">Last Name</label>
-                                <input type="text" id="lastName" name="lastName" class="form-control" value="{{ user.last_name }}">
+                                <input type="text" id="lastName" name="lastName" class="form-control"
+                                    value="{{ user.last_name }}">
                             </div>
                         </div>
                         <div class="form-group">
@@ -109,11 +116,13 @@
                         </div>
                         <div class="form-group">
                             <label for="phone">Phone Number</label>
-                            <input type="tel" id="phone" name="phone" class="form-control" value="{{ user.profile.phone }}">
+                            <input type="tel" id="phone" name="phone" class="form-control"
+                                value="{{ user.phone_number }}">
                         </div>
                         <div class="form-group">
                             <label for="department">Department</label>
-                            <input type="text" id="department" name="department" class="form-control" value="{{ user.profile.department }}">
+                            <input type="text" id="department" name="department" class="form-control"
+                                value="{{ user.department }}">
                         </div>
                         <div class="action-buttons">
                             <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -137,7 +146,7 @@
                             <p>Receive important updates via email</p>
                         </div>
                         <label class="switch">
-                            <input type="checkbox" {% if user.profile.email_notifications %}checked{% endif %}>
+                            <input type="checkbox" checked>
                             <span class="slider"></span>
                         </label>
                     </div>
@@ -147,7 +156,7 @@
                             <p>Get instant alerts on your device</p>
                         </div>
                         <label class="switch">
-                            <input type="checkbox" {% if user.profile.push_notifications %}checked{% endif %}>
+                            <input type="checkbox" checked>
                             <span class="slider"></span>
                         </label>
                     </div>
@@ -157,4 +166,5 @@
         </div>
     </div>
 </body>
+
 </html>

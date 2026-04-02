@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complaint Management Dashboard</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="{% static 'admin.css' %}" />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-headset"></i>
+            <h1>CompManage</h1>
+        </div>
+
+        <div class="role-selector">
+            <button class="role-btn">
+                <i class="fas fa-user-tie"></i>
+                <span>Manager View</span>
+            </button>
+        </div>
+
+        <div class="nav-menu">
+              <a href="{% url 'admin' %}" class="nav-item {% if active_page == 'admin' %}active{% endif %}">
+                  <i class="fas fa-home"></i>
+                  <span>Dashboard</span>
+              </a>
+
+              <a href="{% url 'complaints' %}" class="nav-item {% if active_page == 'complaints' %}active{% endif %}">
+                  <i class="fas fa-tasks"></i>
+                  <span>Complaints</span>
+              </a>
+
+              <a href="{% url 'admin_analytics' %}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+                  <i class="fas fa-chart-bar"></i>
+                  <span>Analytics</span>
+              </a>
+
+              <a href="{% url 'admin_teams' %}" class="nav-item {% if active_page == 'teams' %}active{% endif %}">
+                  <i class="fas fa-users"></i>
+                  <span>Team</span>
+              </a>
+
+              <a href="{% url 'admin_settings' %}" class="nav-item {% if active_page == 'settings' %}active{% endif %}">
+                  <i class="fas fa-cog"></i>
+                  <span>Settings</span>
+              </a>
+          </div>
+
+        <div class="user-profile">
+            <div class="user-avatar">KS</div>
+            <div class="user-info">
+                <div class="user-name">Kushal Shukla</div>
+                <div class="user-role">Manager</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <form class="search-bar" method="GET" action="{% url 'complaints' %}">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" placeholder="Search complaints, users, or teams..." />
+                <button type="submit" style="display:none;"></button>
+            </form>
+
+                        <div class="header-actions">
+                <a href="{% url 'admin_notifications' %}" class="icon-btn" style="color: inherit; text-decoration: none;">
+                    <i class="fas fa-bell"></i>
+                </a>
+                <a href="{% url 'admin_messages' %}" class="icon-btn" style="color: inherit; text-decoration: none;">
+                    <i class="fas fa-envelope"></i>
+                </a>
+                <a href="{% url 'admin_settings' %}" class="icon-btn" style="color: inherit; text-decoration: none;">
+                    <i class="fas fa-cog"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="page-header">
+                <h2>Team Directory</h2>
+                <button class="action-btn" onclick="alert('Module locked for testing')"><i class="fas fa-plus-circle"></i> Add Member</button>
+            </div>
+            
+            <div class="table-container">
+                <table class="complaints-table">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Department</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td style="color: var(--gray); font-weight: 500;">#{{ u.id }}</td>
+                            <td style="font-weight: 500; color: var(--dark);">{{ u.first_name }} {{ u.last_name }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                <span class="priority-badge {% if u.is_superuser %}priority-high{% elif u.is_staff %}priority-medium{% else %}priority-low{% endif %}">
+                                    {% if u.is_superuser %}Admin{% elif u.is_staff %}Staff{% else %}Student{% endif %}
+                                </span>
+                            </td>
+                            <td>{{ u.department|default:"N/A" }}</td>
+                            <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                            <td>
+                                <button class="action-btn js-btn" onclick="alert('Profile expansion locked')"><i class="fas fa-eye"></i></button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No users found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

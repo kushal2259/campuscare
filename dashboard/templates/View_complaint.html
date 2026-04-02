@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'Sd.css' %}">
+<style>
+    .detail-card {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: var(--card-shadow);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    .detail-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--dark);
+    }
+    .status-badge {
+        padding: 8px 16px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    .info-item {
+        margin-bottom: 15px;
+    }
+    .info-label {
+        font-size: 13px;
+        color: var(--gray);
+        margin-bottom: 5px;
+        display: block;
+    }
+    .info-value {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--dark);
+    }
+    .description-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+    .description-box h4 {
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+    .admin-response {
+        background: rgba(67, 97, 238, 0.05);
+        border-left: 4px solid var(--primary);
+        padding: 20px;
+        border-radius: 0 12px 12px 0;
+        margin-top: 20px;
+    }
+    .admin-response h4 {
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        color: var(--gray);
+        text-decoration: none;
+        margin-bottom: 20px;
+        transition: var(--transition);
+    }
+    .back-btn:hover {
+        color: var(--primary);
+    }
+    .back-btn i {
+        margin-right: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'dashboard' %}" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+
+<div class="detail-card">
+    <div class="detail-header">
+        <h2 class="detail-title">{{ complaint.title }}</h2>
+        <span class="status-badge 
+            {% if complaint.status == 'new' %}status-new
+            {% elif complaint.status == 'pending' %}status-pending
+            {% else %}status-resolved{% endif %}">
+            {{ complaint.get_status_display }}
+        </span>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">Ticket ID</span>
+            <span class="info-value">#{{ complaint.complaint_id|stringformat:"s"|slice:":8" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Category</span>
+            <span class="info-value" style="text-transform: capitalize;">{{ complaint.category }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Priority</span>
+            <span class="info-value" style="text-transform: capitalize; color: {% if complaint.priority == 'high' %}var(--warning){% elif complaint.priority == 'medium' %}var(--primary){% else %}var(--success){% endif %};">
+                {{ complaint.priority }}
+            </span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Submitted On</span>
+            <span class="info-value">{{ complaint.submitted_at|date:"F j, Y" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Location</span>
+            <span class="info-value">{{ complaint.location_building }}{% if complaint.location_floor %} - Floor {{ complaint.location_floor }}{% endif %}</span>
+        </div>
+        {% if complaint.student_id %}
+        <div class="info-item">
+            <span class="info-label">Student ID</span>
+            <span class="info-value">{{ complaint.student_id }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="description-box">
+        <h4>Description</h4>
+        <p>{{ complaint.description }}</p>
+    </div>
+
+    {% if complaint.admin_response %}
+    <div class="admin-response">
+        <h4><i class="fas fa-reply-all"></i> Administrative Response</h4>
+        <p>{{ complaint.admin_response }}</p>
+    </div>
+    {% else %}
+    <div class="admin-response" style="background: #fff9e6; border-left-color: #ffc107;">
+        <h4 style="color: #856404;"><i class="fas fa-hourglass-half"></i> Awaiting Resolution</h4>
+        <p style="color: #856404;">Our team is currently reviewing your complaint. You will receive an update once a resolution is reached.</p>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 30px; display: flex; gap: 15px;">
+        <a href="{% url 'update_complaint' complaint.complaint_id %}" class="filter-btn active" style="text-decoration: none; text-align: center; flex: 1;">
+            <i class="fas fa-edit"></i> Update This Complaint
+        </a>
+    </div>
+</div>
+{% endblock %}

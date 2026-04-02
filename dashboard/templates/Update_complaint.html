@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'Sd.css' %}">
+<style>
+    .update-card {
+        background: white;
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: var(--card-shadow);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    .update-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .update-header i {
+        font-size: 40px;
+        color: var(--primary);
+        margin-bottom: 15px;
+    }
+    .form-group {
+        margin-bottom: 25px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--dark);
+    }
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: var(--transition);
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    }
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+    .info-note {
+        background: #f0f4ff;
+        padding: 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #4361ee;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: flex-start;
+    }
+    .info-note i {
+        margin-right: 10px;
+        margin-top: 2px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="update-card">
+    <div class="update-header">
+        <i class="fas fa-edit"></i>
+        <h2>Update Complaint Status</h2>
+        <p style="color: var(--gray);">Modifying ticket: #{{ complaint.complaint_id|stringformat:"s"|slice:":8" }}</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="info-note">
+            <i class="fas fa-info-circle"></i>
+            <p>You are currently updating the status of this complaint. Note that admins will be notified of any changes to the resolution lifecycle.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Complaint Title (Read Only)</label>
+            <input type="text" class="form-control" value="{{ complaint.title }}" disabled style="background-color: #f5f5f5; cursor: not-allowed;">
+        </div>
+
+        <div class="form-group">
+            <label for="status">Change Status</label>
+            <select name="status" id="status" class="form-control">
+                <option value="new" {% if complaint.status == 'new' %}selected{% endif %}>New / Re-Open</option>
+                <option value="pending" {% if complaint.status == 'pending' %}selected{% endif %}>Pending Review</option>
+                <option value="resolved" {% if complaint.status == 'resolved' %}selected{% endif %}>Mark as Resolved</option>
+            </select>
+        </div>
+
+        <button type="submit" class="submit-btn"><i class="fas fa-save" style="margin-right: 8px;"></i> Save Changes</button>
+        
+        <a href="{% url 'view_complaint' complaint.complaint_id %}" style="display: block; text-align: center; margin-top: 15px; color: var(--gray); text-decoration: none; font-size: 14px;">
+            Cancel and Return
+        </a>
+    </form>
+</div>
+{% endblock %}

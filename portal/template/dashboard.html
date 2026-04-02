@@ -1,19 +1,21 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Complaint Management Dashboard</title>
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
 
     <!-- Dashboard CSS -->
-    <link rel="stylesheet" href="{% static 'dashboard.css' %}" />
+    <link rel="stylesheet" href="{% static 'admin.css' %}" />
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -26,45 +28,45 @@
             <i class="fas fa-headset"></i>
             <h1>CompManage</h1>
         </div>
-        
+
         <div class="role-selector">
             <button class="role-btn">
                 <i class="fas fa-user-tie"></i>
                 <span>Manager View</span>
             </button>
         </div>
-        
+
         <div class="nav-menu">
-            <a href="{% url 'dashboard' %}" class="nav-item active">
-                <i class="fas fa-home"></i>
-                <span>Dashboard</span>
-            </a>
+              <a href="{% url 'admin' %}" class="nav-item {% if active_page == 'admin' %}active{% endif %}">
+                  <i class="fas fa-home"></i>
+                  <span>Dashboard</span>
+              </a>
 
-            <a href="{% url 'complaints' %}" class="nav-item">
-                <i class="fas fa-tasks"></i>
-                <span>Complaints</span>
-            </a>
+              <a href="{% url 'complaints' %}" class="nav-item {% if active_page == 'complaints' %}active{% endif %}">
+                  <i class="fas fa-tasks"></i>
+                  <span>Complaints</span>
+              </a>
 
-            <a href="#" class="nav-item">
-                <i class="fas fa-chart-bar"></i>
-                <span>Analytics</span>
-            </a>
+              <a href="{% url 'admin_analytics' %}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+                  <i class="fas fa-chart-bar"></i>
+                  <span>Analytics</span>
+              </a>
 
-            <a href="#" class="nav-item">
-                <i class="fas fa-users"></i>
-                <span>Teams</span>
-            </a>
+              <a href="{% url 'admin_teams' %}" class="nav-item {% if active_page == 'teams' %}active{% endif %}">
+                  <i class="fas fa-users"></i>
+                  <span>Team</span>
+              </a>
 
-            <div class="nav-item">
-                <i class="fas fa-cog"></i>
-                <span>Settings</span>
-            </div>
-        </div>
-        
+              <a href="{% url 'admin_settings' %}" class="nav-item {% if active_page == 'settings' %}active{% endif %}">
+                  <i class="fas fa-cog"></i>
+                  <span>Settings</span>
+              </a>
+          </div>
+
         <div class="user-profile">
-            <div class="user-avatar">PS</div>
+            <div class="user-avatar">KS</div>
             <div class="user-info">
-                <div class="user-name">Preyansh Shah</div>
+                <div class="user-name">Kushal Shukla</div>
                 <div class="user-role">Manager</div>
             </div>
         </div>
@@ -73,21 +75,22 @@
     <!-- Main Content -->
     <div class="main-content">
         <div class="header">
-            <div class="search-bar">
+            <form class="search-bar" method="GET" action="{% url 'complaints' %}">
                 <i class="fas fa-search"></i>
-                <input type="text" placeholder="Search complaints, users, or teams..." />
-            </div>
-            
-            <div class="header-actions">
-                <div class="icon-btn">
+                <input type="text" name="search" placeholder="Search complaints, users, or teams..." />
+                <button type="submit" style="display:none;"></button>
+            </form>
+
+                        <div class="header-actions">
+                <a href="{% url 'admin_notifications' %}" class="icon-btn" style="color: inherit; text-decoration: none;">
                     <i class="fas fa-bell"></i>
-                </div>
-                <div class="icon-btn">
+                </a>
+                <a href="{% url 'admin_messages' %}" class="icon-btn" style="color: inherit; text-decoration: none;">
                     <i class="fas fa-envelope"></i>
-                </div>
-                <div class="icon-btn">
+                </a>
+                <a href="{% url 'admin_settings' %}" class="icon-btn" style="color: inherit; text-decoration: none;">
                     <i class="fas fa-cog"></i>
-                </div>
+                </a>
             </div>
         </div>
 
@@ -99,19 +102,19 @@
                     <div class="status-value">{{ total_complaints }}</div>
                     <div class="status-label">Total Complaints</div>
                 </div>
-                
+
                 <div class="status-card">
                     <div class="status-icon"><i class="fas fa-clock"></i></div>
                     <div class="status-value">{{ pending_complaints }}</div>
                     <div class="status-label">Pending Resolution</div>
                 </div>
-                
+
                 <div class="status-card">
                     <div class="status-icon"><i class="fas fa-check-circle"></i></div>
                     <div class="status-value">{{ resolved_complaints }}</div>
                     <div class="status-label">Resolved</div>
                 </div>
-                
+
                 <div class="status-card">
                     <div class="status-icon"><i class="fas fa-stopwatch"></i></div>
                     <div class="status-value">2</div>
@@ -261,47 +264,63 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
+            // Parse data from Django context securely
+            const categoryLabels = JSON.parse('{{ category_labels|escapejs }}' || '[]');
+            const categoryData = JSON.parse('{{ category_data|escapejs }}' || '[]');
+            const priorityLabels = JSON.parse('{{ priority_labels|escapejs }}' || '[]');
+            const priorityData = JSON.parse('{{ priority_data|escapejs }}' || '[]');
+
             // Category Chart
             const categoryCtx = document.getElementById('categoryChart').getContext('2d');
             new Chart(categoryCtx, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Technical', 'Management', 'Facilities', 'IT', 'Other'],
+                    labels: categoryLabels,
                     datasets: [{
-                        data: [35, 25, 20, 15, 5],
-                        backgroundColor: ['#4361ee', '#7209b7', '#f8961e', '#4cc9f0', '#6c757d'],
+                        data: categoryData,
+                        backgroundColor: [
+                            '#4361ee',
+                            '#3f37c9',
+                            '#4895ef',
+                            '#4cc9f0',
+                            '#f72585'
+                        ],
                         borderWidth: 0
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } }
+                    plugins: {
+                        legend: { position: 'right' }
+                    },
+                    cutout: '70%'
                 }
             });
 
-            // Resolution Chart
-            const resolutionCtx = document.getElementById('resolutionChart').getContext('2d');
-            new Chart(resolutionCtx, {
-                type: 'line',
+            // Priority Chart
+            const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+            new Chart(priorityCtx, {
+                type: 'bar',
                 data: {
-                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    labels: priorityLabels,
                     datasets: [{
-                        label: 'Resolution Rate (%)',
-                        data: [65, 70, 75, 80, 85, 70, 65],
-                        borderColor: '#4361ee',
-                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
-                        fill: true,
-                        tension: 0.4,
-                        borderWidth: 3
+                        label: 'Complaints',
+                        data: priorityData,
+                        backgroundColor: '#4361ee',
+                        borderRadius: 6
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     scales: {
-                        y: { beginAtZero: false, min: 50, max: 100 }
+                        y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false }
                     }
                 }
             });
@@ -320,4 +339,5 @@
         });
     </script>
 </body>
+
 </html>

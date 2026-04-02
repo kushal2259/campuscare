@@ -15,6 +15,11 @@ class CustomUser(AbstractUser):
         return self.email
 
 
+import uuid
+from django.db import models
+from django.conf import settings
+from django.utils import timezone
+
 class Complaint(models.Model):
     STATUS_CHOICES = [
         ('new', 'New'),
@@ -45,6 +50,13 @@ class Complaint(models.Model):
     location_additional = models.TextField(blank=True, null=True)
     category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default='other')
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
+
+    # ✅ NEW FIELD (VERY IMPORTANT)
+    severity_score = models.FloatField(default=0)
+
+    # Added for admin responses
+    admin_response = models.TextField(blank=True, null=True)
+
     attachment = models.FileField(upload_to='attachments/', blank=True, null=True)
 
     student_name = models.CharField(max_length=100)
@@ -56,7 +68,6 @@ class Complaint(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
     submitted_at = models.DateTimeField(default=timezone.now)
 
-    # 🔑 NEW: Assign complaints to staff/admin
     assigned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -67,7 +78,6 @@ class Complaint(models.Model):
 
     def __str__(self):
         return self.title
-
 
 # Review model
 class Review(models.Model):

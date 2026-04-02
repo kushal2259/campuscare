@@ -20,7 +20,6 @@
 
 <div class="ai-section">
     <div class="ai-section-header">
-        <i class="fas fa-star"></i>
         <h3>AI-Powered Features</h3>
     </div>
     <div class="ai-features">
@@ -49,7 +48,7 @@
             <p>Total Complaints</p>
         </div>
     </div>
-    
+
     <div class="stat-card">
         <div class="stat-icon primary">
             <i class="fas fa-robot"></i>
@@ -61,163 +60,195 @@
     </div>
 </div>
 
-<div class="content-grid">
-    <div class="left-column">
-        <div class="card">
-            <div class="card-header">
-                <h3>Recent Complaints</h3>
-                <a href="{% url 'my_complaints' %}" class="view-all">View All</a>
-            </div>
-            <ul class="complaint-list">
-                {% for complaint in complaints %}
-                <li class="complaint-item">
-                    <div class="complaint-info">
-                        <h4>{{ complaint.title }}</h4>
-                        <p>Submitted: {{ complaint.submitted_at|timesince }} ago • {{ complaint.location_building }}</p>
-                    </div>
-                    <span class="complaint-status 
-                        {% if complaint.status == 'new' %}status-new
-                        {% elif complaint.status == 'pending' %}status-pending
-                        {% else %}status-resolved{% endif %}">
-                        {{ complaint.get_status_display }}
-                    </span>
-                </li>
-                {% empty %}
-                <li>No complaints found.</li>
-                {% endfor %}
-            </ul>
-        </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h3>AI Suggestions</h3>
-                <a href="#" class="view-all">See More</a>
-            </div>
-            <div class="ai-suggestion">
-                <i class="fas fa-lightbulb"></i>
-                <div class="ai-suggestion-content">
-                    <h4>Improve Your Internet Complaint</h4>
-                    <p>Adding speed test results can reduce resolution time by 45%</p>
-                    <button>Add Information</button>
+
+<div class="filter-controls">
+    <a href="?status=all" class="filter-btn {% if active_status == 'all' %}active{% endif %}">All Complaints</a>
+    <a href="?status=new" class="filter-btn {% if active_status == 'new' %}active{% endif %}">New</a>
+    <a href="?status=in_progress" class="filter-btn {% if active_status == 'in_progress' %}active{% endif %}">In Progress</a>
+    <a href="?status=resolved" class="filter-btn {% if active_status == 'resolved' %}active{% endif %}">Resolved</a>
+</div>
+
+<div class="card recent-complaints-card">
+    <div class="card-header">
+        <h3>{% if active_status == 'all' %}Recent Complaints{% else %}{{ active_status|title }} Complaints{% endif %}
+        </h3>
+        <a href="{% url 'my_complaints' %}" class="view-all">View All</a>
+    </div>
+    <ul class="complaint-list">
+        {% for complaint in complaints %}
+        <li class="complaint-item-modern">
+            <a href="{% url 'view_complaint' complaint.complaint_id %}" class="complaint-link-overlay"></a>
+            <div class="complaint-main">
+                <div class="complaint-info">
+                    <h4>{{ complaint.title }}</h4>
+                    <p>{{ complaint.submitted_at|naturaltime }} • {{ complaint.location_building }}</p>
+                </div>
+                <div class="complaint-meta-side">
+                    <span class="status-indicator status-{{ complaint.status|lower|default:'new' }}"></span>
+                    <a href="{% url 'update_complaint' complaint.complaint_id %}" class="edit-icon-btn"
+                        title="Update Status">
+                        <i class="fas fa-edit"></i>
+                    </a>
                 </div>
             </div>
-            <div class="ai-suggestion">
-                <i class="fas fa-lightbulb"></i>
-                <div class="ai-suggestion-content">
-                    <h4>Predicted Resolution Time</h4>
-                    <p>Your internet complaint is likely to be resolved within 2 days</p>
-                    <button>View Details</button>
-                </div>
+        </li>
+        {% empty %}
+        <li class="empty-list">No complaints found matching this status.</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- AI Suggestions -->
+<div class="card">
+    <div class="card-header">
+        <h3>AI Suggestions</h3>
+        <a href="#" class="view-all">See More</a>
+    </div>
+    <div class="ai-suggestion">
+        <i class="fas fa-lightbulb"></i>
+        <div class="ai-suggestion-content">
+            <h4>Improve Your Internet Complaint</h4>
+            <p>Adding speed test results can reduce resolution time by 45%</p>
+            <button>Add Information</button>
+        </div>
+    </div>
+    <div class="ai-suggestion">
+        <i class="fas fa-lightbulb"></i>
+        <div class="ai-suggestion-content">
+            <h4>Predicted Resolution Time</h4>
+            <p>Your internet complaint is likely to be resolved within 2 days</p>
+            <button>View Details</button>
+        </div>
+    </div>
+    <div class="ai-suggestion">
+        <i class="fas fa-lightbulb"></i>
+        <div class="ai-suggestion-content">
+            <h4>Similar Resolved Complaints</h4>
+            <p>5 other students had similar issues last month - all were resolved successfully</p>
+            <button>View Cases</button>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ MOVED GRAPH -->
+<div class="card">
+    <div class="card-header">
+        <h3>Complaint Analytics</h3>
+    </div>
+    <div style="text-align: center;">
+        <img src="/media/priority_graph.png" width="100%" style="border-radius: 10px;">
+        <p style="font-size: 13px; color: var(--gray); margin-top: 10px;">
+            Distribution of complaints based on priority (AI + Vector Analysis)
+        </p>
+    </div>
+</div>
+
+<!-- ✅ MOVED HEATMAP -->
+<div class="card">
+    <div class="card-header">
+        <h3>Complaint Heatmap</h3>
+    </div>
+    <img src="/media/heatmap.png" width="100%">
+</div>
+
+</div>
+
+<div class="right-column">
+
+    <!-- Quick Actions -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Quick Actions</h3>
+        </div>
+        <div class="quick-actions-grid">
+            <div class="action-btn"><i class="fas fa-cogs"></i><span>Technical</span></div>
+            <div class="action-btn"><i class="fas fa-tasks"></i><span>Management</span></div>
+            <div class="action-btn"><i class="fas fa-building"></i><span>Facilities</span></div>
+            <div class="action-btn"><i class="fas fa-server"></i><span>IT</span></div>
+            <div class="action-btn"><i class="fas fa-question-circle"></i><span>Other</span></div>
+        </div>
+    </div>
+
+    <!-- AI Predictions -->
+    <div class="card">
+        <div class="card-header">
+            <h3>AI Predictions</h3>
+        </div>
+        <div style="margin-bottom: 20px;">
+            <h4 style="font-size: 14px; margin-bottom: 8px;">Complaint Resolution Forecast</h4>
+            <div style="height: 10px; background: #f0f0f0; border-radius: 5px; overflow: hidden;">
+                <div style="width: 75%; height: 100%; background: var(--primary);"></div>
             </div>
-            <div class="ai-suggestion">
-                <i class="fas fa-lightbulb"></i>
-                <div class="ai-suggestion-content">
-                    <h4>Similar Resolved Complaints</h4>
-                    <p>5 other students had similar issues last month - all were resolved successfully</p>
-                    <button>View Cases</button>
-                </div>
+            <p style="font-size: 13px; color: var(--gray); margin-top: 5px;">75% chance of resolution within 48
+                hours</p>
+        </div>
+        <div>
+            <h4 style="font-size: 14px; margin-bottom: 8px;">Similar Complaints Trend</h4>
+            <div style="height: 10px; background: #f0f0f0; border-radius: 5px; overflow: hidden;">
+                <div style="width: 90%; height: 100%; background: var(--success);"></div>
+            </div>
+            <p style="font-size: 13px; color: var(--gray); margin-top: 5px;">90% success rate for similar issues</p>
+        </div>
+    </div>
+
+    <!-- Gradient -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Gradient Analysis</h3>
+        </div>
+        <p>Change in complaints across floors: {{ gradient_data }}</p>
+    </div>
+
+    <!-- Divergence -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Divergence Analysis</h3>
+        </div>
+        <p>Complaints per building: {{ divergence_data }}</p>
+    </div>
+
+    <!-- Optimal -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Optimal Resolution Point</h3>
+        </div>
+        <p>Best focus location: {{ optimal_point }}</p>
+    </div>
+
+    <!-- AI Activity -->
+    <div class="card">
+        <div class="card-header">
+            <h3>AI Activity</h3>
+        </div>
+        <div class="activity-item">
+            <div class="activity-icon primary"><i class="fas fa-robot"></i></div>
+            <div class="activity-content">
+                <p>AI analyzed your complaint and categorized it</p>
+                <small>Today, 09:45 AM</small>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div class="activity-icon primary"><i class="fas fa-bolt"></i></div>
+            <div class="activity-content">
+                <p>AI predicted resolution time for your internet issue</p>
+                <small>Yesterday, 03:22 PM</small>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div class="activity-icon primary"><i class="fas fa-chart-line"></i></div>
+            <div class="activity-content">
+                <p>AI identified pattern in your complaint submissions</p>
+                <small>October 22, 2023</small>
             </div>
         </div>
     </div>
 
-    <div class="right-column">
-        <!-- Quick Actions -->
-        <div class="card">
-            <div class="card-header">
-                <h3>Quick Actions</h3>
-            </div>
-            <div class="quick-actions-grid">
-                <div class="action-btn"><i class="fas fa-cogs"></i><span>Technical</span></div>
-                <div class="action-btn"><i class="fas fa-tasks"></i><span>Management</span></div>
-                <div class="action-btn"><i class="fas fa-building"></i><span>Facilities</span></div>
-                <div class="action-btn"><i class="fas fa-server"></i><span>IT</span></div>
-                <div class="action-btn"><i class="fas fa-question-circle"></i><span>Other</span></div>
-            </div>
-        </div>
-
-        <!-- AI Predictions -->
-        <div class="card">
-            <div class="card-header">
-                <h3>AI Predictions</h3>
-            </div>
-            <div style="margin-bottom: 20px;">
-                <h4 style="font-size: 14px; margin-bottom: 8px;">Complaint Resolution Forecast</h4>
-                <div style="height: 10px; background: #f0f0f0; border-radius: 5px; overflow: hidden;">
-                    <div style="width: 75%; height: 100%; background: var(--primary);"></div>
-                </div>
-                <p style="font-size: 13px; color: var(--gray); margin-top: 5px;">75% chance of resolution within 48 hours</p>
-            </div>
-            <div>
-                <h4 style="font-size: 14px; margin-bottom: 8px;">Similar Complaints Trend</h4>
-                <div style="height: 10px; background: #f0f0f0; border-radius: 5px; overflow: hidden;">
-                    <div style="width: 90%; height: 100%; background: var(--success);"></div>
-                </div>
-                <p style="font-size: 13px; color: var(--gray); margin-top: 5px;">90% success rate for similar issues</p>
-            </div>
-        </div>
-
-        <!-- AI Activity -->
-        <div class="card">
-            <div class="card-header">
-                <h3>AI Activity</h3>
-            </div>
-            <div class="activity-item">
-                <div class="activity-icon primary"><i class="fas fa-robot"></i></div>
-                <div class="activity-content">
-                    <p>AI analyzed your complaint and categorized it</p>
-                    <small>Today, 09:45 AM</small>
-                </div>
-            </div>
-            <div class="activity-item">
-                <div class="activity-icon primary"><i class="fas fa-bolt"></i></div>
-                <div class="activity-content">
-                    <p>AI predicted resolution time for your internet issue</p>
-                    <small>Yesterday, 03:22 PM</small>
-                </div>
-            </div>
-            <div class="activity-item">
-                <div class="activity-icon primary"><i class="fas fa-chart-line"></i></div>
-                <div class="activity-content">
-                    <p>AI identified pattern in your complaint submissions</p>
-                    <small>October 22, 2023</small>
-                </div>
-            </div>
-        </div>
-    </div>
+</div>
 </div>
 
 <div class="ai-chatbot">
     <i class="fas fa-robot"></i>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const menuItems = document.querySelectorAll('.menu-item');
-        menuItems.forEach(item => {
-            item.addEventListener('click', function() {
-                menuItems.forEach(i => i.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-        
-        const actionButtons = document.querySelectorAll('.action-btn');
-        actionButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                alert('Quick complaint category selected!');
-            });
-        });
-        
-        const aiChatbot = document.querySelector('.ai-chatbot');
-        aiChatbot.addEventListener('click', function() {
-            alert('AI chatbot activated! How can I help with your complaints?');
-        });
-        
-        const aiAssistant = document.querySelector('.ai-assistant');
-        aiAssistant.addEventListener('click', function() {
-            alert('AI Assistant: I have analyzed your complaints and can help you improve them for faster resolution.');
-        });
-    });
-</script>
-<script src='https://cdn.jotfor.ms/agent/embedjs/0199469f769b72ac8f98653f29800c13d32a/embed.js'>
-</script>
 {% endblock %}

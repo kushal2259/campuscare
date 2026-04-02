@@ -14,11 +14,16 @@
 
     <form class="complaint-form" method="POST" enctype="multipart/form-data">
         {% csrf_token %}
-        
+
+            <div id="ai-dup-banner" style="display:none; background: #fff3cd; color: #856404; padding: 15px; border-radius: 6px; border: 1px solid #ffeeba; margin-bottom: 20px; font-weight: 500;">
+                <i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i>
+                <span id="ai-dup-text">AI Alert: This issue matches an existing complaint!</span>
+            </div>
+
         <!-- Complaint Details -->
         <div class="form-section">
             <h3 class="section-title"><i class="fas fa-info-circle"></i> Complaint Details</h3>
-            
+
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label">Complaint Category</label>
@@ -31,7 +36,7 @@
                         <option value="other">Other</option>
                     </select>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Priority Level</label>
                     <input type="hidden" name="priority" value="medium" id="priority-input">
@@ -51,23 +56,25 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="form-group">
                 <label class="form-label">Complaint Title</label>
-                <input type="text" name="title" class="form-control" placeholder="Brief description of your issue" required>
+                <input type="text" name="title" class="form-control" placeholder="Brief description of your issue"
+                    required>
             </div>
-            
+
             <div class="form-group">
                 <label class="form-label">Complaint Description</label>
-                <textarea name="description" class="form-control" placeholder="Please provide detailed information about your complaint" required></textarea>
+                <textarea name="description" class="form-control"
+                    placeholder="Please provide detailed information about your complaint" required></textarea>
                 <p class="form-hint">Be as specific as possible. Include location, time, and other relevant details.</p>
             </div>
         </div>
-        
+
         <!-- Location Details -->
         <div class="form-section">
             <h3 class="section-title"><i class="fas fa-map-marker-alt"></i> Location Details</h3>
-            
+
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label">Building</label>
@@ -84,23 +91,24 @@
                         <option>Administration Building</option>
                     </select>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Floor / Room Number</label>
                     <input type="text" name="floor" class="form-control" placeholder="E.g., 3rd Floor, Room 304">
                 </div>
             </div>
-            
+
             <div class="form-group">
                 <label class="form-label">Additional Location Details</label>
-                <textarea name="location_additional" class="form-control" placeholder="Any additional information to help locate the issue"></textarea>
+                <textarea name="location_additional" class="form-control"
+                    placeholder="Any additional information to help locate the issue"></textarea>
             </div>
         </div>
-        
+
         <!-- Attachment -->
         <div class="form-section">
             <h3 class="section-title"><i class="fas fa-paperclip"></i> Attachments (Optional)</h3>
-            
+
             <div class="form-group">
                 <div class="file-upload" onclick="document.getElementById('file-input').click()">
                     <i class="fas fa-cloud-upload-alt"></i>
@@ -111,45 +119,48 @@
                 <p class="form-hint">Upload photos or documents that might help us understand your complaint better.</p>
             </div>
         </div>
-        
+
         <!-- Contact Information -->
         <div class="form-section">
             <h3 class="section-title"><i class="fas fa-user"></i> Your Information</h3>
-            
+
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label">Full Name</label>
-                    <input type="text" name="student_name" class="form-control" placeholder="Enter your full name" required>
+                    <input type="text" name="student_name" class="form-control" placeholder="Enter your full name"
+                        required>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Student ID</label>
-                    <input type="text" name="student_id" class="form-control" placeholder="Enter your student ID" required>
+                    <input type="text" name="student_id" class="form-control" placeholder="Enter your student ID"
+                        required>
                 </div>
             </div>
-            
+
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label">Email Address</label>
                     <input type="email" name="email" class="form-control" placeholder="Enter your email" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Phone Number</label>
                     <input type="tel" name="phone" class="form-control" placeholder="Enter your phone number">
                     <p class="form-hint">Optional - for urgent contact regarding your complaint</p>
                 </div>
             </div>
-            
+
             <div class="form-group">
                 <div class="form-check">
                     <input type="checkbox" name="anonymous" id="anonymous" class="form-check-input">
                     <label for="anonymous" class="form-check-label">Submit anonymously</label>
                 </div>
-                <p class="form-hint">If checked, your personal information will not be shared with the resolution team.</p>
+                <p class="form-hint">If checked, your personal information will not be shared with the resolution team.
+                </p>
             </div>
         </div>
-        
+
         <!-- Form Actions -->
         <div class="form-actions">
             <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
@@ -165,6 +176,44 @@
         });
         element.classList.add('selected');
         document.getElementById('priority-input').value = level;
+    }
+
+    // AI Duplicate Engine hook
+    let dupTimeout;
+    const descField = document.querySelector('textarea[name="description"]');
+    const dupBanner = document.getElementById('ai-dup-banner');
+    const dupText = document.getElementById('ai-dup-text');
+
+    if(descField) {
+        descField.addEventListener('input', function() {
+            clearTimeout(dupTimeout);
+            const val = this.value.trim();
+            if(val.length > 20) {
+                dupTimeout = setTimeout(() => {
+                    const formData = new FormData();
+                    formData.append('description', val);
+                    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    
+                    fetch("{% url 'check_duplicate_api' %}", {
+                        method: 'POST',
+                        body: formData,
+                        headers: {'X-CSRFToken': csrf}
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if(data.duplicate) {
+                            dupText.innerText = `AI Alert: Someone recently reported "${data.match_title}"! Please track that ticket or upvote it instead to reduce duplication.`;
+                            dupBanner.style.display = 'block';
+                        } else {
+                            dupBanner.style.display = 'none';
+                        }
+                    })
+                    .catch(err => console.error("AI Error", err));
+                }, 1500); 
+            } else {
+                dupBanner.style.display = 'none';
+            }
+        });
     }
 </script>
 <script src='https://cdn.jotfor.ms/agent/embedjs/0199469f769b72ac8f98653f29800c13d32a/embed.js'>

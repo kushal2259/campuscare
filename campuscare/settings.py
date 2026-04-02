@@ -139,4 +139,19 @@ STATICFILES_DIRS = [
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+GEMINI_API_KEY = "AIzaSyANcJLE9jhsgLVqVFJC1eoGK5KxsHhVbv8"
+
+# ----------------- SMTP EMAIL CONFIGURATION -----------------
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+# WARNING: Configure your Gmail address and 16-character App Password below!
+EMAIL_HOST_USER = 'YOUR_CAMPUSCARE_GMAIL@gmail.com' 
+EMAIL_HOST_PASSWORD = 'YOUR_16_DIGIT_APP_PASSWORD'
+
+DEFAULT_FROM_EMAIL = 'CampusCare Support <YOUR_CAMPUSCARE_GMAIL@gmail.com>'

@@ -1,14 +1,17 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Review | CampusCare</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="{% static 'Review.css' %}">
 </head>
+
 <body>
     <div class="sidebar">
         <div class="logo">
@@ -34,7 +37,7 @@
             <i class="fas fa-chart-line"></i>
             <span>Statistics</span>
         </a>
-        
+
         <a href="{% url 'ai_assistant' %}" class="menu-item">
             <i class="fas fa-robot"></i>
             <span>AI Assistant</span>
@@ -52,7 +55,7 @@
             <i class="fas fa-bell"></i>
             <span>Notifications</span>
         </a>
-        
+
         <a href="{% url 'settings' %}" class="menu-item">
             <i class="fas fa-gear"></i>
             <span>Settings</span>
@@ -61,16 +64,18 @@
 
     <div class="main-content">
         <header>
-            <div class="search-bar">
+            <form class="search-bar" method="GET" action="{% url 'track_complaints' %}">
                 <i class="fas fa-search"></i>
-                <input type="text" placeholder="Search reviews...">
-            </div>
+                <input type="text" name="search" placeholder="Search complaints or ID..." />
+                <button type="submit" style="display:none;"></button>
+            </form>
             <div class="user-profile">
                 <div class="user-info">
-                    <h4>{{ request.user.get_full_name }}</h4>
-                  
+                    <h4>{{ request.user.first_name|default:request.user.username|default:"Student" }}</h4>
+                    <p>Student Board</p>
                 </div>
-                
+                <div class="avatar" style="text-transform: uppercase;">{{ request.user.first_name|make_list|first|default:"S" }}</div>
+            </div>
         </header>
 
         <div class="review-container">
@@ -100,17 +105,18 @@
                     </div>
                     <div class="complaints-list">
                         {% if complaints %}
-                            {% for complaint in complaints %}
-                            <div class="complaint-item">
-                                <div class="complaint-info">
-                                    <h4>{{ complaint.title }}</h4>
-                                    <p>Resolved on: {{ complaint.resolved_date|default:"N/A" }} • {{ complaint.location|default:"N/A" }}</p>
-                                </div>
-                                <button type="button" class="review-btn" data-id="{{ complaint.id }}">Review Now</button>
+                        {% for complaint in complaints %}
+                        <div class="complaint-item">
+                            <div class="complaint-info">
+                                <h4>{{ complaint.title }}</h4>
+                                <p>Resolved on: {{ complaint.resolved_date|default:"N/A" }} • {{
+                                    complaint.location|default:"N/A" }}</p>
                             </div>
-                            {% endfor %}
+                            <button type="button" class="review-btn" data-id="{{ complaint.id }}">Review Now</button>
+                        </div>
+                        {% endfor %}
                         {% else %}
-                            <p>No complaints awaiting review.</p>
+                        <p>No complaints awaiting review.</p>
                         {% endif %}
                     </div>
                 </div>
@@ -138,7 +144,8 @@
                         <div class="review-form">
                             <div class="form-group">
                                 <label for="review-text">Your Review</label>
-                                <textarea id="review-text" name="text" placeholder="Share details of your experience..." required></textarea>
+                                <textarea id="review-text" name="text" placeholder="Share details of your experience..."
+                                    required></textarea>
                             </div>
                             <button type="submit" class="submit-review">Submit Review</button>
                         </div>
@@ -152,26 +159,25 @@
                 </div>
                 <div class="reviews-list">
                     {% if recent_reviews %}
-                        {% for review in recent_reviews %}
-                        <div class="review-item">
-                            <div class="review-header">
-                                <div class="reviewer">{{ review.complaint.title }}</div>
-                                <div class="review-date">{{ review.created_at|date:"M d, Y" }}</div>
-                            </div>
-                            <div class="review-stars">
-                                {% for i in "12345" %}
-                                    {% if forloop.counter <= review.rating %}
-                                        <i class="fas fa-star"></i>
-                                    {% else %}
-                                        <i class="far fa-star"></i>
-                                    {% endif %}
-                                {% endfor %}
-                            </div>
-                            <div class="review-content">{{ review.text }}</div>
+                    {% for review in recent_reviews %}
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="reviewer">{{ review.complaint.title }}</div>
+                            <div class="review-date">{{ review.created_at|date:"M d, Y" }}</div>
                         </div>
-                        {% endfor %}
+                        <div class="review-stars">
+                            {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %} <i class="fas fa-star"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                                {% endfor %}
+                        </div>
+                        <div class="review-content">{{ review.text }}</div>
+                    </div>
+                    {% endfor %}
                     {% else %}
-                        <p>No reviews submitted yet.</p>
+                    <p>No reviews submitted yet.</p>
                     {% endif %}
                 </div>
             </div>
@@ -179,7 +185,7 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const stars = document.querySelectorAll('.star');
             const ratingInput = document.getElementById('rating');
             const complaintIdInput = document.getElementById('complaint-id');
@@ -212,7 +218,7 @@
                 });
             });
 
-            form.addEventListener('submit', function(e) {
+            form.addEventListener('submit', function (e) {
                 if (!complaintIdInput.value) {
                     alert("Please select a complaint to review.");
                     e.preventDefault();
@@ -224,4 +230,5 @@
         });
     </script>
 </body>
+
 </html>
