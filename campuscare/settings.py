@@ -144,7 +144,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-GEMINI_API_KEY = "AIzaSyChP1o4V7qXhLiyhBr3sWBDIG2fkZ_hhoI"
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 
 # ----------------- SMTP EMAIL CONFIGURATION -----------------
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
