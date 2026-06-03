@@ -1,6 +1,6 @@
 [build]
-  publish = "staticfiles"
-  command = "python manage.py collectstatic --noinput"
+  publish = "build/frontend"
+  command = "pip install -r requirements.txt && python manage.py collectstatic --noinput && bash build/frontend/build.sh"
 
 [[redirects]]
   from = "/*"

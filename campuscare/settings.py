@@ -20,13 +20,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
+import os
+import dj_database_url
+
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-np_y)(uvt)^#03jeh)ga8d)bgdh0)#qg4j+l+b@(#w)m&#h$@$'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-np_y)(uvt)^#03jeh)ga8d)bgdh0)#qg4j+l+b@(#w)m&#h$@$')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
 
 
 # Application definition
@@ -47,6 +50,8 @@ AUTH_USER_MODEL = 'dashboard.CustomUser'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'dashboard.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -82,14 +87,10 @@ WSGI_APPLICATION = 'campuscare.wsgi.application'
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'campuscare_db',      # Your database name
-        'USER': 'root',               # Default XAMPP MySQL user
-        'PASSWORD': '',               # Usually blank for XAMPP
-        'HOST': '127.0.0.1',          # or 'localhost'
-        'PORT': '3306',               # MySQL default port
-    }
+    'default': dj_database_url.config(
+        default='mysql://root:@127.0.0.1:3306/campuscare_db',
+        conn_max_age=600,
+    )
 }
 
 
@@ -128,11 +129,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = os.environ.get('STATIC_URL', 'static/')
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'portal', 'static'),
     os.path.join(BASE_DIR, 'dashboard', 'static'),
 ]
+STATIC_ROOT = os.path.join(BASE_DIR, 'build', 'frontend', 'static')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
@@ -142,7 +144,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-GEMINI_API_KEY = "AIzaSyANcJLE9jhsgLVqVFJC1eoGK5KxsHhVbv8"
+GEMINI_API_KEY = "AIzaSyChP1o4V7qXhLiyhBr3sWBDIG2fkZ_hhoI"
 
 # ----------------- SMTP EMAIL CONFIGURATION -----------------
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

@@ -62,13 +62,6 @@
 
 
 
-<div class="filter-controls">
-    <a href="?status=all" class="filter-btn {% if active_status == 'all' %}active{% endif %}">All Complaints</a>
-    <a href="?status=new" class="filter-btn {% if active_status == 'new' %}active{% endif %}">New</a>
-    <a href="?status=in_progress" class="filter-btn {% if active_status == 'in_progress' %}active{% endif %}">In Progress</a>
-    <a href="?status=resolved" class="filter-btn {% if active_status == 'resolved' %}active{% endif %}">Resolved</a>
-</div>
-
 <div class="card recent-complaints-card">
     <div class="card-header">
         <h3>{% if active_status == 'all' %}Recent Complaints{% else %}{{ active_status|title }} Complaints{% endif %}
